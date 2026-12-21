@@ -27,8 +27,8 @@ function MiniCubeSvg({ value, mystery = false, size = 34, glowing = false }) {
   return (
     <svg
       width={size}
-      height={Math.round(size * 1.15)}
-      viewBox="0 0 64 74"
+      height={size}
+      viewBox="0 0 64 64"
       className={glowing ? 'drop-shadow-[0_0_10px_rgba(255,255,255,0.92)]' : 'drop-shadow-[0_2px_3px_rgba(15,23,42,0.45)]'}
     >
       <defs>
@@ -37,15 +37,15 @@ function MiniCubeSvg({ value, mystery = false, size = 34, glowing = false }) {
           <stop offset="100%" stopColor={palette.topDark} />
         </linearGradient>
       </defs>
-      {/* Front extruded face */}
-      <rect x="4" y="18" width="56" height="52" rx="11" fill={palette.frontMain} stroke={palette.frontDark} strokeWidth="2" />
+      {/* Front extruded face (1:1 square silhouette) */}
+      <rect x="4" y="18" width="56" height="42" rx="10" fill={palette.frontMain} stroke={palette.frontDark} strokeWidth="2" />
       {/* Top glossy face */}
-      <rect x="4" y="4" width="56" height="49" rx="11" fill={`url(#${uid}_t)`} stroke={palette.rimLight} strokeOpacity="0.65" strokeWidth="2" />
+      <rect x="4" y="4" width="56" height="41" rx="10" fill={`url(#${uid}_t)`} stroke={palette.rimLight} strokeOpacity="0.65" strokeWidth="2" />
       {/* Glossy highlight */}
-      <rect x="9" y="7" width="46" height="14" rx="7" fill="#ffffff" fillOpacity="0.34" />
+      <rect x="9" y="6.5" width="46" height="12" rx="6" fill="#ffffff" fillOpacity="0.34" />
       <text
         x="32"
-        y="30"
+        y="25"
         textAnchor="middle"
         dominantBaseline="central"
         fill="#ffffff"
@@ -57,13 +57,13 @@ function MiniCubeSvg({ value, mystery = false, size = 34, glowing = false }) {
       </text>
       <text
         x="32"
-        y="61"
+        y="52.5"
         textAnchor="middle"
         dominantBaseline="central"
         fill="#ffffff"
         fillOpacity="0.9"
         fontWeight="900"
-        fontSize={Math.max(10, Math.round(fontSize * 0.56))}
+        fontSize={Math.max(9, Math.round(fontSize * 0.52))}
         fontFamily="Arial Black, Trebuchet MS, sans-serif"
       >
         {label}
@@ -379,7 +379,7 @@ export default function HUD({ onActivateMagnet }) {
       </div>
 
       {/* LEFT SIDE FLOATING CONTROLS: Audio Mute, Magnet, Bomb */}
-      <div className="absolute left-2.5 top-[20%] flex flex-col items-center gap-4 pointer-events-auto">
+      <div className="absolute left-1.5 top-[19%] flex flex-col items-center gap-3 pointer-events-auto">
         {/* Audio Mute / Unmute */}
         <button
           type="button"

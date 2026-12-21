@@ -6,20 +6,20 @@ const { Engine, World, Bodies, Body, Events, Query, Composite } = Matter;
 export const STAGE_W = 450;
 export const STAGE_H = 800;
 
-// Logical rectangular 2D tabletop board in matter-js coordinates
-export const CUBE_SIZE = 62;
-export const PHYS_W = 276; // ~4.45 cubes wide across the tray
-export const PHYS_H = 580; // ~9.35 cubes deep
-export const DANGER_Y = 468; // Dashed yellow danger line
-export const LAUNCH_Y = 532; // Ready-to-shoot preview cube center Y
+// Logical rectangular 2D tabletop board in matter-js coordinates (wider, well-proportioned tray)
+export const CUBE_SIZE = 68;
+export const PHYS_W = 312; // ~4.6 cubes wide across the tray
+export const PHYS_H = 492; // ~7.2 cubes deep (balanced, never skinny/elongated)
+export const DANGER_Y = 382; // Dashed yellow danger line
+export const LAUNCH_Y = 446; // Ready-to-shoot preview cube center Y
 
-// 2.5D Trapezoidal oblique projection parameters matching the reference screenshot
+// 2.5D Trapezoidal oblique projection parameters — wider and shorter balanced wooden tray
 export const PROJ = {
-  CENTER_X: 228,
-  TOP_Y: 232,
-  BOT_Y: 736,
-  SCALE_TOP: 0.70,
-  SCALE_BOT: 1.05,
+  CENTER_X: 232,
+  TOP_Y: 274,
+  BOT_Y: 710,
+  SCALE_TOP: 0.78,
+  SCALE_BOT: 1.04,
 };
 
 const SCALE_DIFF = PROJ.SCALE_BOT - PROJ.SCALE_TOP;
@@ -93,8 +93,8 @@ export function pickNextLaunchValue(highestCube = 16) {
 const SUB_STEPS = 2;
 const FIXED_FRAME_MS = 1000 / 60;
 const FIXED_SUB_DT = FIXED_FRAME_MS / SUB_STEPS; // 8.333ms
-const SUB_FRICTION_AIR = 0.0177; // Equivalent to ~0.035 per 60Hz frame across 2 sub-steps
-const LAUNCH_VY_SUB = -12.2; // Equivalent to -24.4 per 60Hz frame
+const SUB_FRICTION_AIR = 0.019; // Equivalent to ~0.037 per 60Hz frame across 2 sub-steps
+const LAUNCH_VY_SUB = -11.4; // Equivalent to -22.8 per 60Hz frame
 const MAX_SPEED_SUB = 14.5; // Velocity cap per sub-step prevents tunneling
 
 // Fake-Z anti-gravity hop parameters (calibrated per 60Hz frame)
@@ -225,12 +225,12 @@ export class Physics25DWorld {
   }
 
   _spawnStarterCubes() {
-    // Neat inviting row of starter cubes near the back of the wooden tray
+    // Neat inviting row of starter cubes near the back of the wider wooden tray
     const starters = [
-      { x: 42, y: 44, value: 4, angle: -0.05 },
-      { x: 108, y: 38, value: 16, angle: 0.03 },
-      { x: 174, y: 42, value: 8, angle: -0.04 },
-      { x: 236, y: 46, value: 2, angle: 0.05 },
+      { x: 45, y: 46, value: 4, angle: -0.04 },
+      { x: 118, y: 40, value: 16, angle: 0.03 },
+      { x: 192, y: 44, value: 8, angle: -0.04 },
+      { x: 266, y: 48, value: 2, angle: 0.04 },
     ];
     for (const s of starters) {
       const body = this._createCubeBody(s.x, s.y, s.value, {
@@ -478,11 +478,10 @@ export class Physics25DWorld {
     let hitBody = null;
     for (const body of cubes) {
       const proj = projectToScreen(body.position.x, body.position.y, body.cubeData.z);
-      const halfW = (CUBE_SIZE * proj.renderScale) * 0.58 + 8;
-      const halfH = (CUBE_SIZE * proj.renderScale) * 0.64 + 8;
+      const half = (CUBE_SIZE * proj.renderScale) * 0.56 + 8;
       if (
-        Math.abs(stageX - proj.screenX) <= halfW &&
-        Math.abs(stageY - proj.renderY) <= halfH
+        Math.abs(stageX - proj.screenX) <= half &&
+        Math.abs(stageY - proj.renderY) <= half
       ) {
         hitBody = body;
         break;

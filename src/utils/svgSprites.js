@@ -78,24 +78,25 @@ export function getCubePalette(value) {
 
 function getFontSizeForValue(value) {
   const digits = String(value).length;
-  if (digits <= 1) return 68;
-  if (digits === 2) return 58;
-  if (digits === 3) return 46;
-  if (digits === 4) return 38;
-  return 31;
+  if (digits <= 1) return 60;
+  if (digits === 2) return 52;
+  if (digits === 3) return 42;
+  if (digits === 4) return 34;
+  return 27;
 }
 
 function getFrontFontSizeForValue(value) {
   const digits = String(value).length;
-  if (digits <= 1) return 34;
-  if (digits === 2) return 30;
-  if (digits === 3) return 25;
-  if (digits === 4) return 21;
-  return 18;
+  if (digits <= 1) return 30;
+  if (digits === 2) return 26;
+  if (digits === 3) return 22;
+  if (digits === 4) return 18;
+  return 15;
 }
 
 /**
- * Generates crisp 2.5D rounded numbered cube SVG string (top glossy face + ~22% extruded front face).
+ * Generates a crisp 1:1 square (height === width) 2.5D rounded numbered cube SVG string:
+ * foreshortened glossy top face (~72%) + darker extruded front face (~28%) = exact 144x144 square cube.
  * Ground shadow is rendered separately so Fake-Z hops shrink/fade the shadow independently.
  */
 export function createCubeSvgString(value) {
@@ -107,7 +108,7 @@ export function createCubeSvgString(value) {
   const uid = `c${value}`;
 
   return `
-<svg xmlns="http://www.w3.org/2000/svg" width="160" height="192" viewBox="0 0 160 192">
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
   <defs>
     <linearGradient id="${uid}_top" x1="0" y1="0" x2="0.18" y2="1">
       <stop offset="0%" stop-color="${p.topLight}" />
@@ -131,19 +132,19 @@ export function createCubeSvgString(value) {
       <stop offset="100%" stop-color="#ffffff" stop-opacity="0.0" />
     </linearGradient>
     <filter id="${uid}_txtShadow" x="-15%" y="-15%" width="130%" height="130%">
-      <feDropShadow dx="0" dy="2.5" stdDeviation="1.4" flood-color="#0f172a" flood-opacity="0.34" />
+      <feDropShadow dx="0" dy="2.2" stdDeviation="1.3" flood-color="#0f172a" flood-opacity="0.34" />
     </filter>
   </defs>
 
-  <!-- 2.5D Extruded Front Side Face (~22% vertical thickness) -->
-  <rect x="8" y="42" width="144" height="142" rx="26" ry="26" fill="url(#${uid}_front)" />
-  <rect x="8" y="42" width="144" height="142" rx="26" ry="26" fill="url(#${uid}_frontV)" />
+  <!-- 2.5D Extruded Front Side Face (bottom ~28% of the 1:1 square cube silhouette) -->
+  <rect x="8" y="48" width="144" height="104" rx="24" ry="24" fill="url(#${uid}_front)" />
+  <rect x="8" y="48" width="144" height="104" rx="24" ry="24" fill="url(#${uid}_frontV)" />
 
   <!-- Subtle crisp bottom rim highlight on extruded front edge -->
-  <path d="M 28 181 Q 80 185 132 181" fill="none" stroke="${p.rimLight}" stroke-opacity="0.22" stroke-width="2.5" stroke-linecap="round" />
+  <path d="M 28 149 Q 80 153 132 149" fill="none" stroke="${p.rimLight}" stroke-opacity="0.22" stroke-width="2.4" stroke-linecap="round" />
 
   <!-- Foreshortened bold white number printed on the 2.5D front face -->
-  <g transform="translate(80, 163) scale(1.06, 0.72)">
+  <g transform="translate(80, 132) scale(1.04, 0.72)">
     <text
       x="0"
       y="0"
@@ -158,66 +159,68 @@ export function createCubeSvgString(value) {
     >${label}</text>
   </g>
 
-  <!-- Bright Rounded Top Face -->
-  <rect x="8" y="8" width="144" height="132" rx="26" ry="26" fill="url(#${uid}_top)" />
+  <!-- Bright Rounded Top Face (foreshortened 2.5D plane so total cube height === width) -->
+  <rect x="8" y="8" width="144" height="104" rx="24" ry="24" fill="url(#${uid}_top)" />
 
   <!-- Soft Glossy Specular Highlight across upper top face -->
-  <rect x="16" y="13" width="128" height="44" rx="19" ry="19" fill="url(#${uid}_gloss)" />
+  <rect x="16" y="12.5" width="128" height="35" rx="16" ry="16" fill="url(#${uid}_gloss)" />
 
   <!-- Glossy Inner Bevel Rim -->
   <rect
     x="10.5"
     y="10.5"
     width="139"
-    height="127"
-    rx="23.5"
-    ry="23.5"
+    height="99"
+    rx="21.5"
+    ry="21.5"
     fill="none"
     stroke="${p.rimLight}"
     stroke-opacity="0.58"
-    stroke-width="3.2"
+    stroke-width="3"
   />
-  <!-- Bottom bevel lip separating top face from front face -->
+  <!-- Front edge crease bevel separating top face from extruded front face -->
   <path
-    d="M 24 139 Q 80 144 136 139"
+    d="M 24 111 Q 80 116 136 111"
     fill="none"
     stroke="#ffffff"
     stroke-opacity="0.34"
-    stroke-width="2.4"
+    stroke-width="2.2"
     stroke-linecap="round"
   />
 
   ${
     isGoldTier
       ? `<g opacity="0.88">
-          <path d="M 29 25 L 32 32 L 39 35 L 32 38 L 29 45 L 26 38 L 19 35 L 26 32 Z" fill="#fef08a" />
-          <path d="M 131 24 L 133 29 L 138 31 L 133 33 L 131 38 L 129 33 L 124 31 L 129 29 Z" fill="#ffffff" />
+          <path d="M 28 22 L 30.5 28 L 36.5 30.5 L 30.5 33 L 28 39 L 25.5 33 L 19.5 30.5 L 25.5 28 Z" fill="#fef08a" />
+          <path d="M 132 22 L 134 26.5 L 138.5 28.5 L 134 30.5 L 132 35 L 130 30.5 L 125.5 28.5 L 130 26.5 Z" fill="#ffffff" />
         </g>`
       : ''
   }
 
   <!-- Crisp Bold White Number on Top Face -->
-  <text
-    x="80"
-    y="76"
-    text-anchor="middle"
-    dominant-baseline="central"
-    fill="#ffffff"
-    font-family="Arial Black, Trebuchet MS, Segoe UI, sans-serif"
-    font-weight="900"
-    font-size="${topSize}"
-    letter-spacing="-1.2"
-    filter="url(#${uid}_txtShadow)"
-  >${label}</text>
+  <g transform="translate(80, 61) scale(1, 0.92)">
+    <text
+      x="0"
+      y="0"
+      text-anchor="middle"
+      dominant-baseline="central"
+      fill="#ffffff"
+      font-family="Arial Black, Trebuchet MS, Segoe UI, sans-serif"
+      font-weight="900"
+      font-size="${topSize}"
+      letter-spacing="-1.0"
+      filter="url(#${uid}_txtShadow)"
+    >${label}</text>
+  </g>
 
-  <!-- Subtle outer contour for crisp separation against wood board -->
+  <!-- Subtle outer 1:1 contour for crisp separation against wood board -->
   <rect
     x="8"
     y="8"
     width="144"
-    height="176"
-    rx="26"
-    ry="26"
+    height="144"
+    rx="24"
+    ry="24"
     fill="none"
     stroke="${p.frontDark}"
     stroke-opacity="0.42"
@@ -346,13 +349,13 @@ function rasterizeSvgToCanvas(svgString, width, height) {
 }
 
 // Synchronous canvas vector fallback in case a rare dynamic value (> 8192) is drawn on its very first frame
-function createFallbackCubeCanvas(value, width = 220, height = 264) {
+function createFallbackCubeCanvas(value, width = 256, height = 256) {
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   const p = getCubePalette(value);
-  const r = 34;
+  const r = 36;
 
   const drawRoundRect = (x, y, w, h, rad) => {
     ctx.beginPath();
@@ -360,11 +363,11 @@ function createFallbackCubeCanvas(value, width = 220, height = 264) {
     ctx.closePath();
   };
 
-  drawRoundRect(12, 56, width - 24, height - 68, r);
+  drawRoundRect(12, 76, width - 24, height - 88, r);
   ctx.fillStyle = p.frontMain;
   ctx.fill();
 
-  drawRoundRect(12, 12, width - 24, height - 80, r);
+  drawRoundRect(12, 12, width - 24, Math.round((height - 24) * 0.72), r);
   ctx.fillStyle = p.base;
   ctx.fill();
   ctx.strokeStyle = p.rimLight;
@@ -372,10 +375,10 @@ function createFallbackCubeCanvas(value, width = 220, height = 264) {
   ctx.stroke();
 
   ctx.fillStyle = '#ffffff';
-  ctx.font = `900 ${Math.round(getFontSizeForValue(value) * 1.32)}px Arial Black, sans-serif`;
+  ctx.font = `900 ${Math.round(getFontSizeForValue(value) * 1.45)}px Arial Black, sans-serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(String(value), width / 2, (height - 56) / 2);
+  ctx.fillText(String(value), width / 2, Math.round(height * 0.39));
 
   return canvas;
 }
@@ -396,13 +399,13 @@ export function preloadSprites() {
   for (const val of PRELOAD_VALUES) {
     cubeSpritePending.add(val);
     jobs.push(
-      rasterizeSvgToCanvas(createCubeSvgString(val), 240, 288)
+      rasterizeSvgToCanvas(createCubeSvgString(val), 256, 256)
         .then((canvas) => {
           cubeSpriteCache.set(val, canvas);
           cubeSpritePending.delete(val);
         })
         .catch(() => {
-          cubeSpriteCache.set(val, createFallbackCubeCanvas(val, 240, 288));
+          cubeSpriteCache.set(val, createFallbackCubeCanvas(val, 256, 256));
           cubeSpritePending.delete(val);
         })
     );
@@ -436,12 +439,12 @@ export function getCubeSprite(value) {
   if (cached) return cached;
 
   // Dynamic value not in initial table (e.g. 16384+): generate immediate fallback and rasterize SVG asynchronously
-  const fallback = createFallbackCubeCanvas(value, 240, 288);
+  const fallback = createFallbackCubeCanvas(value, 256, 256);
   cubeSpriteCache.set(value, fallback);
 
   if (!cubeSpritePending.has(value)) {
     cubeSpritePending.add(value);
-    rasterizeSvgToCanvas(createCubeSvgString(value), 240, 288)
+    rasterizeSvgToCanvas(createCubeSvgString(value), 256, 256)
       .then((canvas) => {
         cubeSpriteCache.set(value, canvas);
         cubeSpritePending.delete(value);

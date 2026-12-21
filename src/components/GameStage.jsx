@@ -305,18 +305,19 @@ const GameStage = forwardRef(function GameStage(_props, ref) {
       ctx.restore();
     };
 
-    // Draw a single 2.5D cube (grounded shadow + elevated rotated sprite)
+    // Draw a single 2.5D cube (grounded shadow + elevated 1:1 square sprite where height === width)
     const drawCube25D = (px, py, z, angle, value, extraScale = 1, highlightBomb = false, dangerGlow = 0) => {
       const proj = projectToScreen(px, py, z);
-      const cubeW = CUBE_SIZE * proj.renderScale * extraScale * 1.11;
-      const cubeH = cubeW * (192 / 160); // Matches SVG 160x192 aspect ratio (~20% front extrusion)
+      // Visible cube body occupies 144/160 (0.9) of the square SVG viewBox, so drawSize = CUBE_SIZE / 0.9
+      const cubeW = CUBE_SIZE * proj.renderScale * extraScale * (160 / 144);
+      const cubeH = cubeW; // Exact 1:1 cube height === width
 
       // 1. Grounded shadow at physicsY (shrinks & fades as Z height increases)
       const shadowSprite = getParticleSprite('shadow');
       const shadowShrink = 1 / (1 + z * 0.012);
-      const shadowAlpha = Math.max(0.16, 0.62 - z * 0.008);
-      const shadowW = CUBE_SIZE * proj.scale * extraScale * 1.24 * shadowShrink;
-      const shadowH = shadowW * 0.86;
+      const shadowAlpha = Math.max(0.16, 0.60 - z * 0.008);
+      const shadowW = CUBE_SIZE * proj.scale * extraScale * 1.18 * shadowShrink;
+      const shadowH = shadowW * 0.80;
 
       ctx.save();
       ctx.translate(proj.screenX + 3 * proj.scale, proj.groundY + 7 * proj.scale);
@@ -332,10 +333,10 @@ const GameStage = forwardRef(function GameStage(_props, ref) {
       }
       ctx.restore();
 
-      // 2. Elevated 2.5D Cube Sprite
+      // 2. Elevated 2.5D Cube Sprite (exact 1:1 square)
       const sprite = getCubeSprite(value);
       ctx.save();
-      ctx.translate(proj.screenX, proj.renderY - cubeH * 0.06);
+      ctx.translate(proj.screenX, proj.renderY - cubeH * 0.04);
       ctx.rotate(angle);
 
       if (highlightBomb) {
@@ -354,7 +355,7 @@ const GameStage = forwardRef(function GameStage(_props, ref) {
         ctx.strokeStyle = 'rgba(254, 240, 138, 0.92)';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(0, -cubeH * 0.06, cubeW * 0.34, 0, Math.PI * 2);
+        ctx.arc(0, -cubeH * 0.04, cubeW * 0.34, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
@@ -499,11 +500,10 @@ const GameStage = forwardRef(function GameStage(_props, ref) {
           const item = renderItems[i];
           if (item.isPreview) continue;
           const proj = projectToScreen(item.px, item.py, item.z);
-          const halfW = CUBE_SIZE * proj.renderScale * 0.58 + 8;
-          const halfH = CUBE_SIZE * proj.renderScale * 0.64 + 8;
+          const half = CUBE_SIZE * proj.renderScale * 0.56 + 8;
           if (
-            Math.abs(st.hoverStagePos.x - proj.screenX) <= halfW &&
-            Math.abs(st.hoverStagePos.y - proj.renderY) <= halfH
+            Math.abs(st.hoverStagePos.x - proj.screenX) <= half &&
+            Math.abs(st.hoverStagePos.y - proj.renderY) <= half
           ) {
             bombHoverIdx = i;
             break;
